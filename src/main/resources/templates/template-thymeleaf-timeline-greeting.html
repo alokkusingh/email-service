@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Timeline Notification</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2d3748; background-color: #f7fafc; padding: 40px 20px; margin: 0;">
+<div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); overflow: hidden;">
+
+    <!-- Dynamic Header Banner (Changes color depending on event state) -->
+    <div th:style="${isClosureToday} ? 'background: linear-gradient(135deg, #10b981 0%, #047857 100%); padding: 30px; text-align: center;' : 'background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%); padding: 30px; text-align: center;'">
+        <h2 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px;" th:text="${heading}">Milestone Notification</h2>
+    </div>
+
+    <!-- Body Content -->
+    <div style="padding: 30px;">
+        <p style="font-size: 16px; margin-top: 0;">Hello <strong style="color: #4f46e5;" th:text="${name}">User</strong>,</p>
+
+        <!-- Context 1: Event Ended Today -->
+        <p th:if="${isClosureToday}" style="font-size: 15px; color: #4a5568;">
+            This notification confirms that the following milestone has officially been recorded as **completed today**:
+        </p>
+
+        <!-- Context 2: Standard Anniversary -->
+        <p th:unless="${isClosureToday}" style="font-size: 15px; color: #4a5568;">
+            Today marks exactly <strong style="color: #1a202c;" th:text="${yearsSinceStart}">1</strong> year(s) since this active milestone started in your life timeline:
+        </p>
+
+        <!-- Event Details Box -->
+        <div style="background-color: #f8fafc; border-left: 4px solid #4f46e5; border-radius: 6px; padding: 20px; margin: 24px 0; border-top: 1px solid #edf2f7; border-right: 1px solid #edf2f7; border-bottom: 1px solid #edf2f7;"
+             th:styleappend="${isClosureToday} ? 'border-left-color: #10b981;' : ''">
+            <h3 style="margin: 0 0 10px 0; font-size: 18px; color: #1a202c;" th:text="${eventType}">Event Title</h3>
+
+            <table style="width: 100%; font-size: 14px; color: #718096; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 4px 0; width: 120px; font-weight: 600; color: #4a5568;">Started On:</td>
+                    <td style="padding: 4px 0; color: #2d3748;" th:text="${startDate}">2022-12-03</td>
+                </tr>
+                <tr th:if="${isClosureToday}">
+                    <td style="padding: 4px 0; font-weight: 600; color: #4a5568;">Completed On:</td>
+                    <td style="padding: 4px 0; color: #b91c1c; font-weight: bold;" th:text="${endDate}">2026-09-10</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0; font-weight: 600; color: #4a5568;" th:text="${isClosureToday} ? 'Total Duration:' : 'Total Running Age:'">Tenure:</td>
+                    <td style="padding: 4px 0; color: #2d3748;" th:text="${isClosureToday} ? ${duration} : ${currentAge}">3 year(s)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Optional Notes Section -->
+        <div th:if="${notes != null && !notes.isEmpty()}" style="margin-top: 20px;">
+            <span style="font-size: 12px; font-weight: 700; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.5px;">Notes from entry</span>
+            <p style="margin: 4px 0 0 0; font-family: monospace; font-size: 13px; color: #4a5568; background: #f7fafc; padding: 10px; border-radius: 4px; border: 1px dashed #e2e8f0;" th:text="${notes}">
+                Optional notes details
+            </p>
+        </div>
+
+        <div style="border-top: 1px solid #edf2f7; margin-top: 30px; padding-top: 20px; text-align: center;">
+            <p style="font-size: 12px; color: #a0aec0; margin: 0;">This is an automated operational notification sent from your HomeStack Engine.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

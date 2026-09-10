@@ -46,10 +46,10 @@ public class SchedulerConfig {
         thymeleafModel.put("heading", "This is Daily Report for " + LocalDate.now().minusDays(1).format(dateTimeFormatter) + ".");
 
         thymeleafModel.put("name", "Alok");
-        emailService.sendHtmlMessage("alok.ku.singh@gmail.com", "Daily Report - " + LocalDate.now(), "template-thymeleaf-daily-report.html", thymeleafModel);
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Daily Report - " + LocalDate.now(), "template-thymeleaf-daily-report.html", thymeleafModel);
 
         thymeleafModel.put("name", "Rachna");
-        emailService.sendHtmlMessage("rachna2589@gmail.com", "Daily Report - " + LocalDate.now(), "template-thymeleaf-daily-report.html", thymeleafModel);
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Rachna"), "Daily Report - " + LocalDate.now(), "template-thymeleaf-daily-report.html", thymeleafModel);
     }
 
     @Scheduled(cron = "0 30 12 * * ?", zone = "Asia/Kolkata")
@@ -60,7 +60,7 @@ public class SchedulerConfig {
 
         thymeleafModel.put("heading", "Please find investment report as follows.");
         thymeleafModel.put("name", "Alok");
-        emailService.sendHtmlMessage("alok.ku.singh@gmail.com", "Investment Report - " + LocalDate.now(), "template-thymeleaf-investment-report.html", thymeleafModel);
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Investment Report - " + LocalDate.now(), "template-thymeleaf-investment-report.html", thymeleafModel);
     }
 
     // Every 1st day of month at 9:00 AM
@@ -75,9 +75,9 @@ public class SchedulerConfig {
         thymeleafModel.put("heading", "Yearly Expense Report for " + year + ".");
 
         thymeleafModel.put("name", "Alok");
-        emailService.sendHtmlMessage("alok.ku.singh@gmail.com", "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", thymeleafModel);
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", thymeleafModel);
 
         thymeleafModel.put("name", "Rachna");
-        emailService.sendHtmlMessage("rachna2589@gmail.com", "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", thymeleafModel);
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Rachna"), "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", thymeleafModel);
     }
 }

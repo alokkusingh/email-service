@@ -5,6 +5,7 @@ import com.alok.home.email.parser.dto.TransactionEmailDTO;
 import com.alok.home.email.service.TransactionEmailService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
@@ -26,7 +27,7 @@ public class TransactionEmailControllerImpl extends TransactionEmailController {
 
     public ResponseEntity<Void> updateTransaction(
             String id,
-            TransactionEmailDTO transactionEmailDTO
+            @Validated TransactionEmailDTO transactionEmailDTO
     ) {
 
         transactionEmailService.updateTransactionVerified(id, transactionEmailDTO);

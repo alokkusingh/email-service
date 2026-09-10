@@ -1,8 +1,6 @@
 package com.alok.home.email.service;
 
-import com.alok.home.commons.dto.api.response.ExpensesMonthSumByCategoryResponse;
-import com.alok.home.commons.dto.api.response.ExpensesResponseAggByDay;
-import com.alok.home.commons.dto.api.response.InvestmentsResponse;
+import com.alok.home.commons.dto.api.response.*;
 import com.alok.home.email.parser.dto.MonthInvestmentRecord;
 import lombok.extern.slf4j.Slf4j;
 import org.javatuples.Pair;
@@ -293,5 +291,23 @@ public class HomeStackApiService {
         }
 
         return Collections.emptyList();
+    }
+
+    // URL: https://hdash.alok.world/home/api/timeline/family
+    public List<LifeEventResponseDTO> getAllTimelineData() {
+
+        return List.of(Objects.requireNonNull(homeApiRestTemplate.getForEntity(apiBaseUrl + "/timeline/family", LifeEventResponseDTO[].class)
+                .getBody()));
+    }
+
+    // URL: https://hdash.alok.world/home/api/family/members/name
+    public String getEmailForMember(String name) {
+        FamilyMemberDTO member = null;
+        try {
+            member = homeApiRestTemplate.getForEntity(apiBaseUrl + "/family/members/" + name, FamilyMemberDTO.class).getBody();
+        } catch (Exception e) {
+            log.error("Error occurred while fetching email for member: {}", name, e);
+        }
+        return member != null ? member.getEmail() : null;
     }
 }
