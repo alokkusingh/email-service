@@ -23,9 +23,9 @@ public class TimelineGreetingScheduler {
         this.emailService = emailService;
     }
 
-    // Runs every day at 9:00 AM IST
-    @Scheduled(cron = "0 0 9 * * ?", zone = "Asia/Kolkata") // Every day at 9:00 AM
-    @SchedulerLock(name = "dailyTimelineEventGreetings", lockAtLeastFor = "PT4M", lockAtMostFor = "PT14M")
+    // Runs every day at 8:30 AM IST
+    @Scheduled(cron = "0 30 6 * * ?", zone = "Asia/Kolkata")
+    //@SchedulerLock(name = "dailyTimelineEventGreetings", lockAtLeastFor = "PT4M", lockAtMostFor = "PT14M")
     void scheduleDailyTimelineEventGreetings() throws MessagingException {
 
         LocalDate today = LocalDate.now();
