@@ -1,123 +1,135 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.w3.org/1999/xhtml">
+<html xmlns:th="http://thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title th:text="${subject}">Daily Report</title>
-    <style>
-        body {
-            font-family: Helvetica, Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f2f2f2;
-        }
-        .container {
-            font-size: 16px;
-            width: 70%;
-            margin: 50px auto;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        .header {
-            border-bottom: 1px solid #eee;
-            padding-bottom: 20px;
-            margin-bottom: 20px;
-        }
-        .brand {
-            font-size: 1.5em;
-            color: green !important;
-            text-decoration: none;
-            font-weight: 800;
-            }
-            p {
-                margin-bottom: 15px;
-            }
-        .footer {
-            color: #aaa;
-            font-size: 0.8em;
-            font-weight: 300;
-        }.table {
-            width: 100%;
-            border: 1px solid gray;
-            border-collapse: collapse;
-            font-size: 10px;
-            }
-            th {
-                background-color: #f2f2f2;
-                padding: 10px;
-                text-align: center;
-                border: 1px solid gray;
-            }
-            td {
-                padding: 10px;
-                text-align: center;
-                border: 1px solid #ddd;
-            }
-    </style>
+    <meta charset="UTF-8">
+    <title>Daily Investment Report</title>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <a href="https://hdash.alok.digital" class="brand">Home Stack</a>
-        </div>
-        <h4>Hello <span th:text="${name}"></span>!</h4>
-        <p th:text="${heading}"></p>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2d3748; background-color: #f7fafc; padding: 40px 20px; margin: 0;">
+<div style="max-width: 700px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); overflow: hidden;">
 
-        <div>
-            <h5>Current Month Investment Report</h5>
-            <table class="table">
+    <!-- Premium Portfolio Header Banner (Slate/Navy Gradient) -->
+    <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 30px; text-align: center;">
+        <h2 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px;" th:text="${heading}">Daily Investment Report</h2>
+    </div>
+
+    <!-- Body Content -->
+    <div style="padding: 30px;">
+        <p style="font-size: 16px; margin-top: 0;">Hello <strong style="color: #1e293b;" th:text="${name}">User</strong>,</p>
+        <p style="font-size: 15px; color: #4a5568; margin-bottom: 24px;">Here is your compiled operational portfolio statement and asset tracking report from your HomeStack engine.</p>
+
+        <!-- Dynamic Total Summary Metrics Cards Grid -->
+        <div th:unless="${#lists.isEmpty(currentMonthInvestments)}"
+             th:with="totalRow=${currentMonthInvestments.^[head == 'Total']}"
+             style="margin-bottom: 35px; border-collapse: collapse; display: table; width: 100%;">
+            <div style="display: table-row;" th:if="${totalRow != null}">
+
+                <!-- Total Month Investment Card -->
+                <div style="display: table-cell; width: 33.33%; padding-right: 10px;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; text-align: center;">
+                        <span style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">Month Invested</span>
+                        <span style="font-size: 18px; font-weight: 700; color: #1e293b;"
+                              th:text="${totalRow.monthInvestment}">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Total Month Yield/Return Card -->
+                <div style="display: table-cell; width: 33.33%; padding-left: 5px; padding-right: 5px;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; text-align: center;">
+                        <span style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">Month Return</span>
+                        <span style="font-size: 18px; font-weight: 700;"
+                              th:with="rawRet=${T(java.lang.String).valueOf(totalRow.monthReturn).replace(',', '')}, isNegative=${rawRet.startsWith('-')}"
+                              th:styleappend="${isNegative} ? 'color: #e53e3e;' : 'color: #16a34a;'"
+                              th:text="${totalRow.monthReturn}">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Total Current Portfolio Value Card -->
+                <div style="display: table-cell; width: 33.33%; padding-left: 10px;">
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; text-align: center;">
+                        <span style="font-size: 11px; font-weight: 700; color: #15803d; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">Total Portfolio Val.</span>
+                        <span style="font-size: 18px; font-weight: 700; color: #16a34a;"
+                              th:text="${totalRow.asOnValue}">0.00</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Current Month Investment Report -->
+        <div style="margin-bottom: 35px;">
+            <h3 style="margin: 0 0 12px 0; font-size: 15px; color: #0f172a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Current Month Investment Report</h3>
+            <table style="width: 100%; font-size: 13px; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
                 <thead>
-                <tr>
-                    <th>Head</th>
-                    <th>Month Investment</th>
-                    <th>Month Return</th>
-                    <th>As On Investment</th>
-                    <th>As On Value</th>
+                <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                    <th style="padding: 12px 14px; text-align: left; font-weight: 600; color: #4a5568;">Head</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">Month Inv.</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">Month Ret.</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">As On Inv.</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">As On Value</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:if="${currentMonthInvestments.size() == 0}">
-                    <td colspan="2">No data available</td>
+                <tr th:if="${#lists.isEmpty(currentMonthInvestments)}">
+                    <td colspan="5" style="padding: 16px; text-align: center; color: #a0aec0; font-style: italic;">No data available for this month</td>
                 </tr>
-                <tr th:each="currentMonthInvestment : ${currentMonthInvestments}">
-                    <td th:text="${currentMonthInvestment.head}"></td>
-                    <td th:text="${currentMonthInvestment.monthInvestment}"></td>
-                    <td th:text="${currentMonthInvestment.monthReturn}"></td>
-                    <td th:text="${currentMonthInvestment.asOnInvestment}"></td>
-                    <td th:text="${currentMonthInvestment.asOnValue}"></td>
+                <tr th:unless="${#lists.isEmpty(currentMonthInvestments)}"
+                    th:each="item : ${currentMonthInvestments}"
+                    style="border-bottom: 1px solid #e2e8f0;"
+                    th:styleappend="${T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnValue).replace(',', '')) > T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnInvestment).replace(',', ''))} ? 'background-color: #f0fdf4;' : ''">
+                    <td style="padding: 12px 14px; color: #1e293b; font-weight: 500;" th:text="${item.head}">Head</td>
+                    <td style="padding: 12px 14px; text-align: right; color: #4a5568;" th:text="${item.monthInvestment}">0.00</td>
+                    <td style="padding: 12px 14px; text-align: right; font-weight: 500;"
+                        th:styleappend="${T(java.lang.String).valueOf(item.monthReturn).startsWith('-')} ? 'color: #e53e3e;' : 'color: #16a34a;'"
+                        th:text="${item.monthReturn}">0.00</td>
+                    <td style="padding: 12px 14px; text-align: right; color: #4a5568;" th:text="${item.asOnInvestment}">0.00</td>
+                    <td style="padding: 12px 14px; text-align: right; font-weight: 600;"
+                        th:styleappend="${T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnValue).replace(',', '')) > T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnInvestment).replace(',', ''))} ? 'color: #16a34a;' : 'color: #2d3748;'"
+                        th:text="${item.asOnValue}">0.00</td>
                 </tr>
+                </tbody>
             </table>
         </div>
 
-        <div>
-            <h5>Previous Month Investment Report</h5>
-            <table class="table">
+        <!-- Previous Month Investment Report -->
+        <div style="margin-bottom: 35px;">
+            <h3 style="margin: 0 0 12px 0; font-size: 15px; color: #0f172a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Previous Month Investment Report</h3>
+            <table style="width: 100%; font-size: 13px; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
                 <thead>
-                <tr>
-                    <th>Head</th>
-                    <th>Month Investment</th>
-                    <th>Month Return</th>
-                    <th>As On Investment</th>
-                    <th>As On Value</th>
+                <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                    <th style="padding: 12px 14px; text-align: left; font-weight: 600; color: #4a5568;">Head</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">Month Inv.</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">Month Ret.</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">As On Inv.</th>
+                    <th style="padding: 12px 14px; text-align: right; font-weight: 600; color: #4a5568;">As On Value</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:if="${previousMonthInvestments.size() == 0}">
-                    <td colspan="2">No data available</td>
+                <tr th:if="${#lists.isEmpty(previousMonthInvestments)}">
+                    <td colspan="5" style="padding: 16px; text-align: center; color: #a0aec0; font-style: italic;">No data available for last month</td>
                 </tr>
-                <tr th:each="previousMonthInvestment : ${previousMonthInvestments}">
-                    <td th:text="${previousMonthInvestment.head}"></td>
-                    <td th:text="${previousMonthInvestment.monthInvestment}"></td>
-                    <td th:text="${previousMonthInvestment.monthReturn}"></td>
-                    <td th:text="${previousMonthInvestment.asOnInvestment}"></td>
-                    <td th:text="${previousMonthInvestment.asOnValue}"></td>
+                <tr th:unless="${#lists.isEmpty(previousMonthInvestments)}"
+                    th:each="item : ${previousMonthInvestments}"
+                    style="border-bottom: 1px solid #e2e8f0;"
+                    th:styleappend="${T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnValue).replace(',', '')) > T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnInvestment).replace(',', ''))} ? 'background-color: #f0fdf4;' : ''">
+                    <td style="padding: 12px 14px; color: #1e293b; font-weight: 500;" th:text="${item.head}">Head</td>
+                    <td style="padding: 12px 14px; text-align: right; color: #4a5568;" th:text="${item.monthInvestment}">0.00</td>
+                    <td style="padding: 12px 14px; text-align: right; font-weight: 500;"
+                        th:styleappend="${T(java.lang.String).valueOf(item.monthReturn).startsWith('-')} ? 'color: #e53e3e;' : 'color: #16a34a;'"
+                        th:text="${item.monthReturn}">0.00</td>
+                    <td style="padding: 12px 14px; text-align: right; color: #4a5568;" th:text="${item.asOnInvestment}">0.00</td>
+                    <td style="padding: 12px 14px; text-align: right; font-weight: 600;"
+                        th:styleappend="${T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnValue).replace(',', '')) > T(java.lang.Double).parseDouble(T(java.lang.String).valueOf(item.asOnInvestment).replace(',', ''))} ? 'color: #16a34a;' : 'color: #2d3748;'"
+                        th:text="${item.asOnValue}">0.00</td>
                 </tr>
+                </tbody>
             </table>
         </div>
+
+        <!-- Footer -->
         <div style="border-top: 1px solid #edf2f7; margin-top: 30px; padding-top: 20px; text-align: center;">
-            <p style="font-size: 12px; color: #a0aec0; margin: 0;">This is an automated operational notification sent from your HomeStack Engine.</p>
+            <p style="font-size: 12px; color: #a0aec0; margin: 0 0 4px 0;">This is an automated operational notification sent from your <a href="https://alok.digital" style="color: #1e293b; text-decoration: none; font-weight: 600;">HomeStack Engine</a>.</p>
         </div>
     </div>
+</div>
 </body>
 </html>

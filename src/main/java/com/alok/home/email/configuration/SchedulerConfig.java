@@ -15,7 +15,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import javax.sql.DataSource;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 @EnableScheduling
@@ -41,43 +44,67 @@ public class SchedulerConfig {
     void scheduleDailyMorning() throws MessagingException {
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy");
 
-        Map<String, Object> thymeleafModel = homeStackApiService.getDailySummaryReportData();
+        Map<String, Object> baseModel = homeStackApiService.getDailySummaryReportData();
+        baseModel.put("heading", "This is Daily Report for " + LocalDate.now().minusDays(1).format(dateTimeFormatter) + ".");
+        String todayStr = LocalDate.now().toString();
 
-        thymeleafModel.put("heading", "This is Daily Report for " + LocalDate.now().minusDays(1).format(dateTimeFormatter) + ".");
+        // Isolate Alok's context map completely
+        Map<String, Object> alokModel = new HashMap<>(baseModel);
+        alokModel.put("name", "Alok");
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Daily Report - " + todayStr, "template-thymeleaf-daily-report.html", alokModel);
 
-        thymeleafModel.put("name", "Alok");
-        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Daily Report - " + LocalDate.now(), "template-thymeleaf-daily-report.html", thymeleafModel);
-
-        thymeleafModel.put("name", "Rachna");
-        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Rachna"), "Daily Report - " + LocalDate.now(), "template-thymeleaf-daily-report.html", thymeleafModel);
+        // Isolate Rachna's context map completely
+        Map<String, Object> rachnaModel = new HashMap<>(baseModel);
+        rachnaModel.put("name", "Rachna");
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Rachna"), "Daily Report - " + todayStr, "template-thymeleaf-daily-report.html", rachnaModel);
     }
 
     @Scheduled(cron = "0 30 12 * * ?", zone = "Asia/Kolkata")
     @SchedulerLock(name = "dailyInvestmentReportLock", lockAtLeastFor = "PT4M", lockAtMostFor = "PT14M")
     void scheduleDailyInvestmentReport() throws MessagingException {
 
-        Map<String, Object> thymeleafModel = homeStackApiService.getInvestmentReportDataForCurrentMonthAndPreviousMonth(YearMonth.now());
+        // 1. Fetch investment data with explicit timezone anchor
+        YearMonth currentMonth = YearMonth.now(ZoneId.of("Asia/Kolkata"));
+        Map<String, Object> baseModel = homeStackApiService.getInvestmentReportDataForCurrentMonthAndPreviousMonth(currentMonth);
 
-        thymeleafModel.put("heading", "Please find investment report as follows.");
-        thymeleafModel.put("name", "Alok");
-        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Investment Report - " + LocalDate.now(), "template-thymeleaf-investment-report.html", thymeleafModel);
+        // Safeguard against backend API returning null instead of empty collections
+        baseModel.putIfAbsent("currentMonthInvestments", Collections.emptyList());
+        baseModel.putIfAbsent("previousMonthInvestments", Collections.emptyList());
+
+        baseModel.put("heading", "Please find the daily investment portfolio breakdown below.");
+
+        String todayStr = LocalDate.now(ZoneId.of("Asia/Kolkata")).toString();
+
+        // 2. Isolate context for Alok (Defends against mutations when adding recipients later)
+        Map<String, Object> alokModel = new HashMap<>(baseModel);
+        alokModel.put("name", "Alok");
+
+        String alokEmail = homeStackApiService.getEmailForMember("Alok");
+        emailService.sendHtmlMessage(alokEmail, "Investment Report - " + todayStr, "template-thymeleaf-investment-report.html", alokModel);
     }
 
-    // Every 1st day of month at 9:00 AM
-    @Scheduled(cron = "0 0 9 1 * ?", zone = "Asia/Kolkata")
+
+    // Every 1st day of month at 9:05 AM
+    @Scheduled(cron = "0 5 9 1 * ?", zone = "Asia/Kolkata")
     @SchedulerLock(name = "monthlyYearExpenseReport", lockAtLeastFor = "PT4M", lockAtMostFor = "PT14M")
     void scheduleMonthlyYearExpenseReport() throws MessagingException {
 
-        int year = LocalDate.now().minusDays(15).getYear();
+        int year = LocalDate.now(ZoneId.of("Asia/Kolkata")).minusDays(15).getYear();
+        Map<String, Object> baseModel = homeStackApiService.getYearlyExpenseReportDataForYear(year);
 
-        Map<String, Object> thymeleafModel = homeStackApiService.getYearlyExpenseReportDataForYear(year);
+        baseModel.putIfAbsent("categoryYearAndPreviousYearExpenseList", Collections.emptyList());
+        baseModel.put("heading", "Yearly Expense Report for " + year + ".");
+        baseModel.put("year", year);
+        baseModel.put("previousYear", (year - 1));
 
-        thymeleafModel.put("heading", "Yearly Expense Report for " + year + ".");
+        // Isolate Alok's context map completely
+        Map<String, Object> alokModel = new HashMap<>(baseModel);
+        alokModel.put("name", "Alok");
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", alokModel);
 
-        thymeleafModel.put("name", "Alok");
-        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Alok"), "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", thymeleafModel);
-
-        thymeleafModel.put("name", "Rachna");
-        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Rachna"), "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", thymeleafModel);
+        // Isolate Rachna's context map completely
+        Map<String, Object> rachnaModel = new HashMap<>(baseModel);
+        rachnaModel.put("name", "Rachna");
+        emailService.sendHtmlMessage(homeStackApiService.getEmailForMember("Rachna"), "Year Report - " + year, "template-thymeleaf-yearly-expense-report.html", rachnaModel);
     }
 }
