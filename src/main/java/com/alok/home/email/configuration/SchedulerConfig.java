@@ -71,7 +71,7 @@ public class SchedulerConfig {
         baseModel.putIfAbsent("currentMonthInvestments", Collections.emptyList());
         baseModel.putIfAbsent("previousMonthInvestments", Collections.emptyList());
 
-        baseModel.put("heading", "Please find the daily investment portfolio breakdown below.");
+        baseModel.put("heading", "Please find the month investment portfolio breakdown below.");
 
         String todayStr = LocalDate.now(ZoneId.of("Asia/Kolkata")).toString();
 
