@@ -1,9 +1,13 @@
 package com.alok.home.email.service;
 
+import com.alok.home.email.audit.AuditEventClient;
+import com.alok.home.email.audit.AuditEventRequest;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
@@ -16,10 +20,13 @@ public class EmailService {
 
     private final JavaMailSender emailSender;
     private final SpringTemplateEngine thymeleafTemplateEngine;
+    private final AuditEventClient auditEventClient;
 
-    public EmailService(JavaMailSender emailSender, SpringTemplateEngine thymeleafTemplateEngine) {
+    public EmailService(JavaMailSender emailSender, SpringTemplateEngine thymeleafTemplateEngine,
+                        AuditEventClient auditEventClient) {
         this.emailSender = emailSender;
         this.thymeleafTemplateEngine = thymeleafTemplateEngine;
+        this.auditEventClient = auditEventClient;
     }
 
     @Async("emailTaskExecutor")
@@ -30,9 +37,9 @@ public class EmailService {
             message.setSubject(subject);
             message.setText(text);
             emailSender.send(message);
+            recordMailEvent("SUCCESS");
         } catch (Exception e) {
-            // Asynchronous exceptions cannot bubble up to the scheduler thread automatically.
-            // They must be explicitly logged or tracked here.
+            recordMailEvent("FAILURE");
             System.err.println("Failed to send simple email to: " + to + " | Error: " + e.getMessage());
         }
     }
@@ -51,8 +58,18 @@ public class EmailService {
             helper.setText(htmlContent, true);
 
             emailSender.send(message);
+            recordMailEvent("SUCCESS");
         } catch (Exception e) {
+            recordMailEvent("FAILURE");
             System.err.println("Failed to send HTML email template [" + template + "] to: " + to + " | Error: " + e.getMessage());
         }
+    }
+
+    private void recordMailEvent(String outcome) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String actor = authentication == null || !authentication.isAuthenticated() ? "system" : authentication.getName();
+        auditEventClient.record(new AuditEventRequest(
+                actor, "EMAIL_ACTIVITY", "email-service", "mail.send", null, null, outcome, null
+        ));
     }
 }
