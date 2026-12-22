@@ -35,6 +35,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <home.commons.version>2.1.29</home.commons.version>
+        <home.commons.audit.version>2.1.31</home.commons.audit.version>
     </properties>
     <dependencies>
         <dependency>
@@ -66,6 +67,11 @@
             <groupId>com.alok.home</groupId>
             <artifactId>home-commons-exception</artifactId>
             <version>${home.commons.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alok.home</groupId>
+            <artifactId>home-commons-audit-client</artifactId>
+            <version>${home.commons.audit.version}</version>
         </dependency>
 
         <dependency>

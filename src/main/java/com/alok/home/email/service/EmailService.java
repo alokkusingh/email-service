@@ -1,7 +1,9 @@
 package com.alok.home.email.service;
 
-import com.alok.home.email.audit.AuditEventClient;
-import com.alok.home.email.audit.AuditEventRequest;
+import com.alok.home.commons.audit.client.AuditEventClient;
+import com.alok.home.commons.audit.model.AuditEventCategory;
+import com.alok.home.commons.audit.model.AuditEventRequest;
+import com.alok.home.commons.audit.model.AuditOutcome;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -37,9 +39,9 @@ public class EmailService {
             message.setSubject(subject);
             message.setText(text);
             emailSender.send(message);
-            recordMailEvent("SUCCESS");
+            recordMailEvent(AuditOutcome.SUCCESS);
         } catch (Exception e) {
-            recordMailEvent("FAILURE");
+            recordMailEvent(AuditOutcome.FAILURE);
             System.err.println("Failed to send simple email to: " + to + " | Error: " + e.getMessage());
         }
     }
@@ -58,18 +60,18 @@ public class EmailService {
             helper.setText(htmlContent, true);
 
             emailSender.send(message);
-            recordMailEvent("SUCCESS");
+            recordMailEvent(AuditOutcome.SUCCESS);
         } catch (Exception e) {
-            recordMailEvent("FAILURE");
+            recordMailEvent(AuditOutcome.FAILURE);
             System.err.println("Failed to send HTML email template [" + template + "] to: " + to + " | Error: " + e.getMessage());
         }
     }
 
-    private void recordMailEvent(String outcome) {
+    private void recordMailEvent(AuditOutcome outcome) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String actor = authentication == null || !authentication.isAuthenticated() ? "system" : authentication.getName();
         auditEventClient.record(new AuditEventRequest(
-                actor, "EMAIL_ACTIVITY", "email-service", "mail.send", null, null, outcome, null
+                actor, AuditEventCategory.EMAIL_ACTIVITY, "email-service", "mail.send", null, null, outcome, null
         ));
     }
 }
