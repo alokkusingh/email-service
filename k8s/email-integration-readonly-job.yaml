@@ -1,0 +1,81 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: email-integration-readonly-
+  namespace: home-stack
+  labels:
+    app: home-email-integration-readonly
+    network/db-access: "true"
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: home-email-integration-readonly
+        network/db-access: "true"
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 601
+      containers:
+        - name: integration-readonly
+          image: alokkusingh/email-service:readonly-report-endpoint-mapping-20261225-1119
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              java -Djava.security.egd=file:/dev/urandom -jar /opt/app.jar
+              result=$?
+              printf '\n--- selected application startup diagnostics ---\n'
+              (grep -E 'Read-only email integration checks|ERROR|Exception|Caused by:|Started .*Application|Could not|Failed to' /opt/logs/application.log | tail -n 100) || true
+              exit "$result"
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod,integration-readonly
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: home-email-cofig
+                  key: db-url
+            - name: EMAIL_INTEGRATION_READONLY_EXPECTED_JDBC_URL
+              value: jdbc:mysql://mysql.home-stack-db.svc.cluster.local:3306/home-stack
+            - name: EMAIL_INTEGRATION_READONLY_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: email-integration-readonly-db
+                  key: username
+            - name: EMAIL_INTEGRATION_READONLY_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: email-integration-readonly-db
+                  key: password
+            - name: APPLICATION_SECRET
+              valueFrom:
+                configMapKeyRef:
+                  name: home-email-cofig
+                  key: application-secret
+            - name: AUDIT_SERVICE_URL
+              value: http://home-audit-service.home-stack.svc.cluster.local:8083/home/audit/events
+            - name: AUDIT_INGEST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: audit-secrets
+                  key: api-key
+            - name: SPRING_MAIL_USERNAME
+              valueFrom:
+                configMapKeyRef:
+                  name: home-email-cofig
+                  key: spring-mail-username
+            - name: SPRING_MAIL_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: home-email-cofig
+                  key: spring-mail-password
+            - name: EMAIL_INTEGRATION_REPORT_TO
+              value: alok.ku.singh@gmail.com

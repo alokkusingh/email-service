@@ -16,6 +16,10 @@ import java.util.List;
 @Service
 public class TransactionEmailService {
 
+    private static final Comparator<TransactionEmailDTO> TRANSACTION_ORDER = Comparator
+            .comparing(TransactionEmailDTO::timestamp, Comparator.nullsLast(Comparator.reverseOrder()))
+            .thenComparing(TransactionEmailDTO::id, Comparator.nullsLast(Comparator.reverseOrder()));
+
     private final TransactionEmailRepository transactionEmailRepository;
 
     public TransactionEmailService(TransactionEmailRepository transactionEmailRepository) {
@@ -24,20 +28,29 @@ public class TransactionEmailService {
 
     public List<TransactionEmailDTO> getTransactions(Boolean verified) {
         return transactionEmailRepository.findTransactionsByVerified(verified).stream()
-                .map(
-                        transactionEmail -> new TransactionEmailDTO(
-                                transactionEmail.getId(),
-                                transactionEmail.getBank(),
-                                transactionEmail.getDescription(),
-                                transactionEmail.getAmount(),
-                                transactionEmail.isVerified(),
-                                transactionEmail.getVerifiedBy(),
-                                transactionEmail.isAccepted(),
-                                transactionEmail.getTimestamp()
-                        )
-                )
-                .sorted(Comparator.comparing(TransactionEmailDTO::timestamp).reversed())
+                .map(this::toDto)
+                .sorted(TRANSACTION_ORDER)
                 .toList();
+    }
+
+    public List<TransactionEmailDTO> getLatestTransactions(Boolean verified) {
+        return transactionEmailRepository.findTop100ByVerifiedOrderByTimestampDescIdDesc(verified).stream()
+                .map(this::toDto)
+                .sorted(TRANSACTION_ORDER)
+                .toList();
+    }
+
+    private TransactionEmailDTO toDto(TransactionEmail transactionEmail) {
+        return new TransactionEmailDTO(
+                transactionEmail.getId(),
+                transactionEmail.getBank(),
+                transactionEmail.getDescription(),
+                transactionEmail.getAmount(),
+                transactionEmail.isVerified(),
+                transactionEmail.getVerifiedBy(),
+                transactionEmail.isAccepted(),
+                transactionEmail.getTimestamp()
+        );
     }
 
     @Transactional

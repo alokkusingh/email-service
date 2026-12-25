@@ -6,6 +6,7 @@ import com.alok.home.email.service.EmailService;
 import com.alok.home.email.service.HomeStackApiService;
 import jakarta.mail.MessagingException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 @Component
+@Profile("!integration-readonly")
 public class EmailControllerImpl extends EmailController {
 
     private final EmailService emailService;
