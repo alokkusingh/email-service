@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Home Stack email integration report</title>
+    <title th:text="${title}">Home Stack integration report</title>
 </head>
 <body style="margin:0; padding:24px; background-color:#f3f6f9; color:#263238; font-family:Arial,Helvetica,sans-serif;">
 <table role="presentation" style="width:100%; border-collapse:collapse;">
@@ -19,9 +19,10 @@
                 </tr>
                 <tr>
                     <td style="padding:24px 28px;">
-                        <p style="margin:0 0 8px;">Execution: production-MySQL read-only startup integration checks; this is not the JUnit suite.</p>
+                        <p style="margin:0 0 8px;" th:text="${executionDescription}">Execution: production-MySQL read-only startup integration checks; this is not the JUnit suite.</p>
+                        <p th:if="${summary != null}" style="margin:0 0 8px; font-size:13px; color:#52616b;" th:text="${summary}">Check summary</p>
 
-                        <div th:if="${result == 'PASSED'}">
+                        <div th:if="${!#lists.isEmpty(tests)}">
                             <h2 style="margin:24px 0 10px; font-size:18px;">Executed tests</h2>
                             <table role="table" aria-label="Executed integration checks" style="width:100%; border-collapse:collapse; font-size:13px;">
                                 <thead>
@@ -39,13 +40,13 @@
                                     <td style="padding:9px; border:1px solid #d7dfe5; vertical-align:top;" th:text="${test.test}">Check</td>
                                     <td style="padding:9px; border:1px solid #d7dfe5; vertical-align:top; overflow-wrap:anywhere;" th:text="${test.endpointAndParameters}">No HTTP endpoint invoked</td>
                                     <td style="padding:9px; border:1px solid #d7dfe5; vertical-align:top; overflow-wrap:anywhere;" th:text="${test.callAndParameters}">method()</td>
-                                    <td style="padding:9px; border:1px solid #d7dfe5; vertical-align:top; color:#176b3a; font-weight:bold;" th:text="${test.result}">PASS</td>
+                                    <td style="padding:9px; border:1px solid #d7dfe5; vertical-align:top; font-weight:bold;" th:style="${#strings.startsWith(test.result, 'PASS') ? 'padding:9px; border:1px solid #d7dfe5; vertical-align:top; color:#176b3a; font-weight:bold;' : 'padding:9px; border:1px solid #d7dfe5; vertical-align:top; color:#a61b1b; font-weight:bold;'}" th:text="${test.result}">PASS</td>
                                 </tr>
                                 </tbody>
                             </table>
 
-                            <h2 style="margin:26px 0 10px; font-size:18px;">HTTP endpoints not exercised</h2>
-                            <table role="table" aria-label="Skipped HTTP endpoints" style="width:100%; border-collapse:collapse; font-size:13px;">
+                            <h2 th:if="${!#lists.isEmpty(skippedEndpoints)}" style="margin:26px 0 10px; font-size:18px;">Skipped tests / endpoints</h2>
+                            <table th:if="${!#lists.isEmpty(skippedEndpoints)}" role="table" aria-label="Skipped tests and endpoints" style="width:100%; border-collapse:collapse; font-size:13px;">
                                 <thead>
                                 <tr style="background-color:#eaf0f5;">
                                     <th scope="col" style="padding:10px; border:1px solid #cbd5dc; text-align:left;">#</th>
@@ -62,9 +63,9 @@
                                 </tbody>
                             </table>
 
-                            <h2 style="margin:26px 0 10px; font-size:18px;">Observed data profile</h2>
-                            <p style="margin:0 0 10px; font-size:13px; color:#52616b;">Counts are observations, not pass/fail assertions.</p>
-                            <table role="table" aria-label="Observed data profile" style="width:100%; max-width:560px; border-collapse:collapse; font-size:13px;">
+                            <h2 th:if="${!#lists.isEmpty(dataProfile)}" style="margin:26px 0 10px; font-size:18px;">Observed data profile</h2>
+                            <p th:if="${!#lists.isEmpty(dataProfile)}" style="margin:0 0 10px; font-size:13px; color:#52616b;">Counts are observations, not pass/fail assertions.</p>
+                            <table th:if="${!#lists.isEmpty(dataProfile)}" role="table" aria-label="Observed data profile" style="width:100%; max-width:560px; border-collapse:collapse; font-size:13px;">
                                 <thead>
                                 <tr style="background-color:#eaf0f5;">
                                     <th scope="col" style="padding:10px; border:1px solid #cbd5dc; text-align:left;">Metric</th>
@@ -78,7 +79,7 @@
                                 </tr>
                                 </tbody>
                             </table>
-                            <p style="margin:18px 0 0;">No transaction contents or identifiers are included.</p>
+                            <p th:if="${!#lists.isEmpty(dataProfile)}" style="margin:18px 0 0;">No transaction contents or identifiers are included.</p>
                         </div>
 
                         <table th:if="${result == 'FAILED'}" role="table" aria-label="Integration check failure details" style="width:100%; border-collapse:collapse; font-size:14px;">

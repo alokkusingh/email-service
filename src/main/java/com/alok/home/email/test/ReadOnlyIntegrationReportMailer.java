@@ -146,6 +146,9 @@ public class ReadOnlyIntegrationReportMailer {
         Context context = new Context();
         context.setVariable("result", result);
         context.setVariable("heading", heading);
+        context.setVariable("title", "Home Stack email integration report");
+        context.setVariable("executionDescription", "Execution: production-MySQL read-only startup integration checks; this is not the JUnit suite.");
+        context.setVariable("summary", null);
         context.setVariable("elapsedMillis", elapsedMillis);
         context.setVariable("completedAt", completedAt.toString());
         context.setVariable("tests", tests);

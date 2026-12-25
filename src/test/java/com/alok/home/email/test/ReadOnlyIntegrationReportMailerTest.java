@@ -54,7 +54,7 @@ class ReadOnlyIntegrationReportMailerTest {
         assertThat(html.select("table[aria-label='Executed integration checks'] tbody tr")).hasSize(11);
         assertThat(html.select("table[aria-label='Executed integration checks'] thead th").eachText())
                 .contains("Endpoint and parameters");
-        assertThat(html.select("table[aria-label='Skipped HTTP endpoints'] tbody tr")).hasSize(3);
+        assertThat(html.select("table[aria-label='Skipped tests and endpoints'] tbody tr")).hasSize(3);
         assertThat(html.select("table[aria-label='Observed data profile'] tbody tr")).hasSize(9);
         assertThat(html.select("table[aria-label='Executed integration checks'] tbody tr").get(3).text())
                 .contains("verified row limit", "GET /transactions?verified=true",
@@ -63,7 +63,7 @@ class ReadOnlyIntegrationReportMailerTest {
                         "getLatestTransactions(verified=true)", "limit=100", "order=timestamp DESC, id DESC",
                         "100 rows; <=100: PASS");
         assertThat(html.text())
-                .contains("HTTP endpoints not exercised", "GET /transactions?verified=true", "Rows with null timestamps")
+                .contains("Skipped tests / endpoints", "GET /transactions?verified=true", "Rows with null timestamps")
                 .doesNotContain("| # |", "private description", "private@example.test");
     }
 
