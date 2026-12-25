@@ -10,4 +10,6 @@ public interface TransactionEmailRepository  extends JpaRepository<TransactionEm
 
     @Query("select t FROM TransactionEmail t WHERE t.verified = ?1")
     List<TransactionEmail> findTransactionsByVerified(Boolean verified);
+
+    List<TransactionEmail> findTop100ByVerifiedOrderByTimestampDescIdDesc(Boolean verified);
 }

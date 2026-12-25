@@ -5,6 +5,7 @@ import com.alok.home.email.service.EmailService;
 import com.alok.home.email.service.HomeStackApiService;
 import jakarta.mail.MessagingException;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.context.annotation.Profile;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.stereotype.Component;
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@Profile("!integration-readonly")
 public class TimelineGreetingScheduler {
 
     private final HomeStackApiService homeStackApiService;

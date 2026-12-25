@@ -1,0 +1,22 @@
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    username: ${EMAIL_INTEGRATION_READONLY_DB_USERNAME}
+    password: ${EMAIL_INTEGRATION_READONLY_DB_PASSWORD}
+    hikari:
+      read-only: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  sql:
+    init:
+      mode: never
+
+email:
+  integration-readonly:
+    expected-jdbc-url: jdbc:mysql://mysql:3306/home-stack
+    allow-root: false
+    report:
+      to: ${EMAIL_INTEGRATION_REPORT_TO:alok.ku.singh@gmail.com}
